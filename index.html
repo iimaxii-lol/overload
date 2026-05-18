@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Overload">
+  <title>Overload</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #090909; color: #fff; font-family: 'Barlow Condensed', sans-serif; }
+    button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type=number] { -moz-appearance: textfield; }
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-thumb { background: #222; }
+
+    .app { max-width: 500px; margin: 0 auto; padding-bottom: 48px; }
+
+    /* Header */
+    .header { padding: 18px 16px 14px; border-bottom: 1px solid #161616; }
+    .title-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+    .app-title { font-family: 'Bebas Neue'; font-size: 42px; letter-spacing: 5px; line-height: 1; }
+    .save-flash { font-family: 'DM Mono'; font-size: 9px; letter-spacing: 2px; color: #d4f542; opacity: 0; transition: opacity 0.3s; }
+    .save-flash.show { opacity: 1; }
+
+    /* Profiles */
+    .profiles { display: flex; gap: 8px; margin-bottom: 14px; }
+    .profile-pill { flex: 1; background: #111; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; border-width: 1.5px; border-style: solid; }
+    .profile-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .profile-name { font-weight: 700; font-size: 17px; letter-spacing: 1px; }
+    .edit-icon { color: #333; font-size: 11px; margin-left: 3px; }
+    .profile-input { background: transparent; border: none; outline: none; font-family: 'Barlow Condensed'; font-weight: 700; font-size: 17px; letter-spacing: 1px; width: 100%; }
+
+    /* Week bar */
+    .week-bar { display: flex; align-items: center; gap: 8px; }
+    .wk-btn { background: #111; border: 1px solid #1e1e1e; color: #888; width: 38px; height: 38px; border-radius: 7px; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: color 0.15s; }
+    .wk-btn:disabled { color: #252525; cursor: default; }
+    .wk-display { flex: 1; background: #111; border: 1px solid #1e1e1e; border-radius: 7px; padding: 9px 0; text-align: center; position: relative; }
+    .wk-label { font-family: 'Bebas Neue'; font-size: 21px; letter-spacing: 4px; }
+    .wk-now { position: absolute; top: 4px; right: 10px; font-family: 'DM Mono'; font-size: 8px; color: #d4f542; letter-spacing: 1px; }
+    .new-wk-btn { background: #d4f542; color: #090909; border: none; border-radius: 7px; padding: 0 14px; height: 38px; font-family: 'Barlow Condensed'; font-weight: 700; font-size: 14px; letter-spacing: 1px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+
+    /* Day tabs */
+    .day-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #141414; }
+    .day-tab { background: transparent; border: none; border-bottom: 2.5px solid transparent; padding: 11px 4px 9px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: background 0.15s, border-color 0.15s; }
+    .day-tab.active { background: #111; }
+    .day-lbl { font-family: 'Bebas Neue'; font-size: 20px; letter-spacing: 2px; color: #3a3a3a; }
+    .day-tab.active .day-lbl { /* set inline */ }
+    .day-sub { font-family: 'DM Mono'; font-size: 8px; color: #252525; letter-spacing: 0.5px; }
+    .day-tab.active .day-sub { color: #777; }
+
+    /* Focus strip */
+    .focus-strip { padding: 8px 16px; background: #0c0c0c; border-bottom: 1px solid #111; font-family: 'DM Mono'; font-size: 9px; color: #383838; letter-spacing: 0.8px; }
+
+    /* Col headers */
+    .col-hdrs { display: grid; grid-template-columns: 1fr 96px 96px; padding: 7px 16px; border-bottom: 1px solid #111; background: #0a0a0a; }
+    .col-hdr { font-family: 'DM Mono'; font-size: 8px; letter-spacing: 1.5px; }
+    .col-hdr.mid { text-align: center; opacity: 0.8; }
+
+    /* Exercise rows */
+    .ex-row { display: grid; grid-template-columns: 1fr 96px 96px; padding: 13px 16px; border-bottom: 1px solid #111; align-items: center; }
+    .ex-row.even { background: #090909; }
+    .ex-row.odd  { background: #0b0b0b; }
+    .ex-info { padding-right: 10px; }
+    .ex-name { font-weight: 600; font-size: 14px; color: #ccc; line-height: 1.25; }
+    .ex-sets { font-family: 'DM Mono'; font-size: 9px; color: #333; margin-top: 3px; }
+
+    /* Weight cells */
+    .w-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .input-wrap { position: relative; width: 100%; }
+    .w-input { width: 100%; background: #111; border-width: 1.5px; border-style: solid; border-color: #1e1e1e; border-radius: 7px; color: #fff; font-family: 'DM Mono'; font-size: 17px; font-weight: 500; padding: 9px 4px; text-align: center; outline: none; transition: border-color 0.25s; -webkit-appearance: none; }
+    .w-input:focus { background: #161616; }
+    .pr-badge { position: absolute; top: -8px; right: -4px; font-family: 'Bebas Neue'; font-size: 10px; color: #090909; border-radius: 3px; padding: 1px 4px; letter-spacing: 1px; pointer-events: none; }
+    .delta { font-family: 'DM Mono'; font-size: 10px; letter-spacing: 0.5px; }
+    .prev-hint { font-family: 'DM Mono'; font-size: 9px; color: #2a2a2a; }
+
+    .footer { padding: 22px 16px; text-align: center; font-family: 'DM Mono'; font-size: 9px; color: #1e1e1e; letter-spacing: 2px; }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ── Palette
+const C1 = "#d4f542"; // lime   (profile 1)
+const C2 = "#ff6b35"; // orange (profile 2)
+
+// ── Workout data
+const WORKOUTS = {
+  mon: {
+    label:"MON", name:"Upper A", focus:"Push — Chest · Shoulders · Triceps", color:"#a78bfa",
+    exercises:[
+      {id:"bench",      name:"Barbell Bench Press",    sets:4, reps:"6–8"},
+      {id:"incline",    name:"Incline Dumbbell Press", sets:3, reps:"8–10"},
+      {id:"cablefly",   name:"Cable Chest Flyes",      sets:3, reps:"12–15"},
+      {id:"dbshoulder", name:"DB Shoulder Press",      sets:3, reps:"8–10"},
+      {id:"cablelat",   name:"Cable Lateral Raise",    sets:3, reps:"12–15"},
+      {id:"pushdown",   name:"Cable Triceps Pushdown", sets:3, reps:"10–12"},
+    ]
+  },
+  tue: {
+    label:"TUE", name:"Lower A", focus:"Quad Dominant — Quads · Hamstrings · Calves", color:"#f472b6",
+    exercises:[
+      {id:"squat",    name:"Barbell Squat",        sets:4, reps:"6–8"},
+      {id:"legpress", name:"Leg Press",             sets:3, reps:"10–12"},
+      {id:"legext",   name:"Leg Extension",         sets:3, reps:"12–15"},
+      {id:"hamcurl",  name:"Seated Hamstring Curl", sets:3, reps:"10–12"},
+      {id:"calf",     name:"Calf Raise",            sets:3, reps:"12–20"},
+    ]
+  },
+  thu: {
+    label:"THU", name:"Upper B", focus:"Pull — Back · Biceps · Rear Delts", color:"#34d399",
+    exercises:[
+      {id:"latpull",  name:"Lat Pulldown",           sets:4, reps:"8–10"},
+      {id:"dbrow",    name:"Dumbbell Row",            sets:3, reps:"8–10"},
+      {id:"reardelt", name:"Rear Delt Fly",           sets:3, reps:"12–15"},
+      {id:"preacher", name:"Preacher Curl",           sets:3, reps:"10–12"},
+      {id:"hammer",   name:"Hammer Curl",             sets:3, reps:"10–12"},
+      {id:"overhead", name:"Overhead Triceps Ext.",   sets:3, reps:"10–12"},
+    ]
+  },
+  fri: {
+    label:"FRI", name:"Lower B", focus:"Hip Dominant — Hamstrings · Glutes · Calves · Abs", color:"#fbbf24",
+    exercises:[
+      {id:"rdl",          name:"Romanian Deadlift",     sets:4, reps:"8–10"},
+      {id:"legpresshigh", name:"Leg Press (High Foot)", sets:3, reps:"10–12"},
+      {id:"hamcurl2",     name:"Seated Hamstring Curl", sets:3, reps:"10–12"},
+      {id:"calf2",        name:"Calf Raise",            sets:3, reps:"12–20"},
+      {id:"abs",          name:"Ab Machine / Crunches", sets:3, reps:"12–15"},
+    ]
+  }
+};
+const DAYS = ["mon","tue","thu","fri"];
+
+// ── App state
+let state = {profiles:{p1:"Max",p2:"Friend"}, logs:{}, currentWeek:1};
+let activeDay  = "mon";
+let viewWeek   = 1;
+let editingP   = null;
+let flashTimer = null;
+
+// ── Persistence
+function loadState() {
+  try {
+    const s = localStorage.getItem("overload-v2");
+    if (s) { state = JSON.parse(s); viewWeek = state.currentWeek; }
+  } catch(_) {}
+}
+function saveState() {
+  localStorage.setItem("overload-v2", JSON.stringify(state));
+  const el = document.getElementById("save-flash");
+  if (el) {
+    el.classList.add("show");
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => el.classList.remove("show"), 1000);
+  }
+}
+
+// ── Data helpers
+function getW(week, day, exId, p) {
+  return state.logs?.[week]?.[day]?.[exId]?.[p] ?? "";
+}
+function setW(week, day, exId, p, val) {
+  if (!state.logs[week]) state.logs[week] = {};
+  if (!state.logs[week][day]) state.logs[week][day] = {};
+  if (!state.logs[week][day][exId]) state.logs[week][day][exId] = {};
+  if (val === "" || val === null) delete state.logs[week][day][exId][p];
+  else state.logs[week][day][exId][p] = val;
+}
+function getDelta(day, exId, p) {
+  if (viewWeek <= 1) return null;
+  const c = parseFloat(getW(viewWeek, day, exId, p));
+  const v = parseFloat(getW(viewWeek-1, day, exId, p));
+  if (isNaN(c) || isNaN(v)) return null;
+  return Math.round((c-v)*10)/10;
+}
+function isPR(day, exId, p) {
+  const curr = parseFloat(getW(viewWeek, day, exId, p));
+  if (isNaN(curr) || curr <= 0) return false;
+  const others = Object.keys(state.logs).filter(w => parseInt(w) !== viewWeek);
+  if (!others.length) return false;
+  return others.every(wk => {
+    const v = parseFloat(state.logs[wk]?.[day]?.[exId]?.[p]);
+    return isNaN(v) || curr > v;
+  });
+}
+
+// ── HTML escape
+function e(s) {
+  return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ── Render: weight cell HTML
+function cellHTML(p, exId) {
+  const col   = p==="p1" ? C1 : C2;
+  const val   = getW(viewWeek, activeDay, exId, p);
+  const delta = getDelta(activeDay, exId, p);
+  const pr    = isPR(activeDay, exId, p);
+  const prev  = viewWeek>1 ? getW(viewWeek-1, activeDay, exId, p) : "";
+  const up    = delta!==null && delta>0;
+  const down  = delta!==null && delta<0;
+  const bord  = up ? col : down ? "#ff3b3b" : delta===0 ? "#2a2a2a" : "#1e1e1e";
+  const dText = delta!==null ? (up?`▲ +${delta}`:down?`▼ ${delta}`:"· same") : "";
+  const dCol  = up ? col : down ? "#ff3b3b" : "#333";
+  return `
+    <div class="w-cell" data-p="${p}" data-ex="${e(exId)}">
+      <div class="input-wrap">
+        ${pr?`<span class="pr-badge" style="background:${col}">PR</span>`:""}
+        <input class="w-input" type="number" inputmode="decimal" placeholder="kg"
+          value="${e(val)}" data-p="${p}" data-ex="${e(exId)}"
+          style="border-color:${bord}">
+      </div>
+      ${delta!==null?`<span class="delta" style="color:${dCol}">${dText}</span>`:""}
+      ${prev&&!val?`<span class="prev-hint">prev ${e(prev)}</span>`:""}
+    </div>`;
+}
+
+// ── Full render
+function render() {
+  const cw  = state.currentWeek;
+  const p1  = state.profiles.p1;
+  const p2  = state.profiles.p2;
+  const wk  = WORKOUTS[activeDay];
+
+  document.getElementById("app").innerHTML = `
+  <div class="app">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="title-row">
+        <h1 class="app-title">OVER<span style="color:${C1}">LOAD</span></h1>
+        <span id="save-flash" class="save-flash">SAVED ✓</span>
+      </div>
+
+      <div class="profiles">
+        <div class="profile-pill" data-p="p1" style="border-color:${C1}33">
+          <div class="profile-dot" style="background:${C1}"></div>
+          ${editingP==="p1"
+            ? `<input id="p-input" class="profile-input" style="color:${C1}" value="${e(p1)}" maxlength="16">`
+            : `<span class="profile-name" style="color:${C1}">${e(p1)}<span class="edit-icon">✎</span></span>`}
+        </div>
+        <div class="profile-pill" data-p="p2" style="border-color:${C2}33">
+          <div class="profile-dot" style="background:${C2}"></div>
+          ${editingP==="p2"
+            ? `<input id="p-input" class="profile-input" style="color:${C2}" value="${e(p2)}" maxlength="16">`
+            : `<span class="profile-name" style="color:${C2}">${e(p2)}<span class="edit-icon">✎</span></span>`}
+        </div>
+      </div>
+
+      <div class="week-bar">
+        <button class="wk-btn" id="btn-prev" ${viewWeek<=1?"disabled":""}>‹</button>
+        <div class="wk-display">
+          <span class="wk-label">WEEK ${viewWeek}</span>
+          ${viewWeek===cw?`<span class="wk-now">NOW</span>`:""}
+        </div>
+        <button class="wk-btn" id="btn-next" ${viewWeek>=cw?"disabled":""}>›</button>
+        ${viewWeek===cw?`<button class="new-wk-btn" id="btn-newwk">+ WK ${cw+1}</button>`:""}
+      </div>
+    </div>
+
+    <!-- Day tabs -->
+    <div class="day-tabs">
+      ${DAYS.map(d => {
+        const w = WORKOUTS[d];
+        const a = activeDay===d;
+        return `<button class="day-tab${a?" active":""}" data-day="${d}"
+          style="border-bottom-color:${a?w.color:"transparent"}">
+          <span class="day-lbl" style="color:${a?w.color:"#3a3a3a"}">${w.label}</span>
+          <span class="day-sub">${w.name.toUpperCase()}</span>
+        </button>`;
+      }).join("")}
+    </div>
+
+    <div class="focus-strip">${e(wk.focus)}</div>
+
+    <!-- Column headers -->
+    <div class="col-hdrs">
+      <span class="col-hdr" style="color:#2a2a2a">EXERCISE</span>
+      <span class="col-hdr mid" style="color:${C1}">${e(p1.toUpperCase())}</span>
+      <span class="col-hdr mid" style="color:${C2}">${e(p2.toUpperCase())}</span>
+    </div>
+
+    <!-- Exercises -->
+    ${wk.exercises.map((ex,i)=>`
+      <div class="ex-row ${i%2===0?"even":"odd"}">
+        <div class="ex-info">
+          <div class="ex-name">${e(ex.name)}</div>
+          <div class="ex-sets">${ex.sets} × ${e(ex.reps)}</div>
+        </div>
+        ${cellHTML("p1", ex.id)}
+        ${cellHTML("p2", ex.id)}
+      </div>`).join("")}
+
+    <div class="footer">MOTION SPLIT · MON TUE THU FRI</div>
+  </div>`;
+
+  bindAll();
+  if (editingP) {
+    const inp = document.getElementById("p-input");
+    if (inp) { inp.focus(); inp.select(); }
+  }
+}
+
+// ── Surgical cell update (keeps input focused while typing)
+function refreshCell(p, exId) {
+  const cell = document.querySelector(`.w-cell[data-p="${p}"][data-ex="${exId}"]`);
+  if (!cell) return;
+  const col  = p==="p1" ? C1 : C2;
+  const val  = getW(viewWeek, activeDay, exId, p);
+  const delta= getDelta(activeDay, exId, p);
+  const pr   = isPR(activeDay, exId, p);
+  const prev = viewWeek>1 ? getW(viewWeek-1, activeDay, exId, p) : "";
+  const up   = delta!==null && delta>0;
+  const down = delta!==null && delta<0;
+
+  // Border
+  const inp = cell.querySelector("input");
+  if (inp) inp.style.borderColor = up?col:down?"#ff3b3b":delta===0?"#2a2a2a":"#1e1e1e";
+
+  // Delta
+  let dEl = cell.querySelector(".delta");
+  if (delta!==null) {
+    const txt = up?`▲ +${delta}`:down?`▼ ${delta}`:"· same";
+    const col2= up?col:down?"#ff3b3b":"#333";
+    if (!dEl) { dEl=document.createElement("span"); dEl.className="delta"; cell.appendChild(dEl); }
+    dEl.textContent=txt; dEl.style.color=col2;
+  } else if (dEl) dEl.remove();
+
+  // PR badge
+  const wrap = cell.querySelector(".input-wrap");
+  let prEl = cell.querySelector(".pr-badge");
+  if (pr) {
+    if (!prEl) { prEl=document.createElement("span"); prEl.className="pr-badge"; prEl.style.background=col; prEl.textContent="PR"; wrap.insertBefore(prEl,wrap.firstChild); }
+  } else if (prEl) prEl.remove();
+
+  // Prev hint
+  let ph = cell.querySelector(".prev-hint");
+  if (prev && !val) {
+    if (!ph) { ph=document.createElement("span"); ph.className="prev-hint"; cell.appendChild(ph); }
+    ph.textContent=`prev ${prev}`;
+  } else if (ph) ph.remove();
+}
+
+// ── Bind all events after render
+function bindAll() {
+  // Weight inputs — surgical update only
+  document.querySelectorAll(".w-input").forEach(inp => {
+    inp.addEventListener("input", ev => {
+      const {p, ex} = ev.target.dataset;
+      setW(viewWeek, activeDay, ex, p, ev.target.value);
+      saveState();
+      refreshCell(p, ex);
+    });
+  });
+
+  // Profile pills
+  document.querySelectorAll(".profile-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      const p = pill.dataset.p;
+      if (editingP !== p) { editingP=p; render(); }
+    });
+  });
+
+  // Profile input
+  const pInp = document.getElementById("p-input");
+  if (pInp) {
+    pInp.addEventListener("click", ev => ev.stopPropagation());
+    pInp.addEventListener("blur", () => {
+      const v = pInp.value.trim();
+      if (v) state.profiles[editingP]=v;
+      editingP=null; saveState(); render();
+    });
+    pInp.addEventListener("keydown", ev => {
+      if (ev.key==="Enter") pInp.blur();
+      if (ev.key==="Escape") { editingP=null; render(); }
+    });
+  }
+
+  // Week nav
+  document.getElementById("btn-prev")?.addEventListener("click",()=>{ if(viewWeek>1){viewWeek--;render();} });
+  document.getElementById("btn-next")?.addEventListener("click",()=>{ if(viewWeek<state.currentWeek){viewWeek++;render();} });
+  document.getElementById("btn-newwk")?.addEventListener("click",()=>{ state.currentWeek++; viewWeek=state.currentWeek; saveState(); render(); });
+
+  // Day tabs
+  document.querySelectorAll(".day-tab").forEach(tab => {
+    tab.addEventListener("click",()=>{ activeDay=tab.dataset.day; render(); });
+  });
+}
+
+// ── Boot
+loadState();
+render();
+</script>
+</body>
+</html>
